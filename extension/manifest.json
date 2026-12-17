@@ -1,0 +1,34 @@
+{
+  "manifest_version": 3,
+  "version": "1.3.0",
+  "name": "小红书灵感实验室 · 一键收藏",
+  "description": "在打开的小红书笔记页选择品牌，收藏图文与互动数，预览导入笔记和创作后台的复盘数据。",
+  "permissions": [
+    "activeTab",
+    "scripting"
+  ],
+  "host_permissions": [
+    "http://127.0.0.1/*",
+    "https://*.xhscdn.com/*"
+  ],
+  "action": {
+    "default_title": "收藏到小红书灵感实验室",
+    "default_popup": "popup.html",
+    "default_icon": {
+      "16": "icon-16.png",
+      "32": "icon-32.png",
+      "48": "icon-48.png",
+      "128": "icon.png"
+    }
+  },
+  "icons": {
+    "16": "icon-16.png",
+    "32": "icon-32.png",
+    "48": "icon-48.png",
+    "128": "icon.png"
+  },
+  "background": {
+    "service_worker": "worker.js",
+    "type": "module"
+  }
+}

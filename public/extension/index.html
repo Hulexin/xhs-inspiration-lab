@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="zh-CN">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1"
+  /><title>安装收藏插件 · 小红书灵感实验室</title
+  ><link rel="icon" href="../k-32.png" />
+  <style>
+    body {
+      color-scheme: light dark;
+      background: Canvas;
+      color: CanvasText;
+      font: 16px/1.85 system-ui;
+      margin: 7vh auto;
+      padding: 0 6vw;
+      max-width: 690px;
+      --blue: #002fa7;
+    }
+    a,
+    small {
+      color: var(--blue);
+    }
+    small {
+      font: 14px monospace;
+    }
+    h1 {
+      font-size: clamp(28px, 5vw, 46px);
+      margin: 32px 0 0;
+    }
+    h2 {
+      margin: 32px 0 8px;
+    }
+    summary {
+      cursor: pointer;
+      font-weight: 600;
+    }
+    details {
+      padding: 14px 0;
+      border-bottom: 1px solid #8885;
+    }
+    .btn {
+      display: inline-block;
+      padding: 10px 20px;
+      background: #002fa7;
+      color: white;
+      border-radius: 8px;
+      text-decoration: none;
+    }
+    code {
+      overflow-wrap: anywhere;
+    }
+    img {
+      vertical-align: middle;
+      margin-right: 10px;
+    }
+    @media (prefers-color-scheme: dark) {
+      body {
+        --blue: #87aeff;
+      }
+    }
+  </style>
+  <a href="../"><img src="../k-192.png" width="36" alt="" />小红书灵感实验室</a>
+  <h1>把喜欢的笔记带回来。</h1>
+  <small>EXTENSION / 1.3 · CHROME & EDGE</small>
+  <p>
+    在电脑浏览小红书时，连同图片、互动数和自己的想法一起收藏。新版记住上次选择的品牌，还能显示图片处理进度。
+  </p>
+  <a class="btn" download href="../xhs-lab-extension.zip">下载收藏插件 ↓</a>
+  <h2>安装与更新</h2>
+  <ol>
+    <li>将 ZIP 解压到要长期保留的文件夹。</li>
+    <li>
+      复制 <code>chrome://extensions</code> 或
+      <code>edge://extensions</code> 到地址栏，开启开发者模式。
+    </li>
+    <li>
+      点击「加载已解压的扩展程序」，选择直接包含 manifest.json
+      的目录。更新时用新版文件替换旧文件，再点「重新加载」。
+    </li>
+    <li>固定插件并刷新笔记页。点击 K. 图标，确认品牌，选择「收藏图文」。</li>
+  </ol>
+  <h2>常见问题</h2>
+  <details>
+    <summary>为什么没有看到我的品牌？</summary>
+    请使用同一浏览器、同一用户配置。本机版和不同域名站点
+    的数据分开，需在目标网站重新下载插件。需要迁移时用数据备份。
+  </details>
+  <details>
+    <summary>图片没有收全怎么办？</summary>
+    先翻阅全部图片，保持笔记页和实验室打开，再次收藏。已保存的图会按内容去重。仍缺图时可手动上传。
+  </details>
+  <details>
+    <summary>怎样采集复盘数据？</summary>
+    在小红书创作服务平台打开笔记管理或单篇详情，点击插件的「采集复盘数据」，在实验室核对账号和指标，确认后才会保存。
+  </details>
+  <details>
+    <summary>插件读取哪些内容？</summary>
+    点击时读取当前页面的笔记或作品指标，从小红书图片域下载图片，通过实验室页面写入浏览器本地资料库。不读取登录密码和
+    Cookie。
+  </details>
+</html>

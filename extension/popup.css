@@ -1,0 +1,166 @@
+body {
+  width: 310px;
+  margin: 0;
+  padding: 20px;
+  font: 14px/1.6 system-ui;
+  color: #0a0a0a;
+  background: #fff;
+}
+header {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-weight: 700;
+  font-size: 16px;
+}
+.preview {
+  border-radius: 12px;
+  background: #f3f3f4;
+  padding: 14px;
+  margin: 18px 0;
+  overflow-wrap: anywhere;
+}
+strong {
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+small {
+  display: block;
+  margin-top: 6px;
+  color: #6b6b70;
+}
+button,
+select {
+  display: block;
+  width: 100%;
+  padding: 10px;
+  border-radius: 10px;
+  background: white;
+  border: 1px solid #e6e6e8;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  margin-top: 6px;
+}
+#save {
+  background: #002fa7;
+  color: white;
+  font-weight: bold;
+  border: none;
+  margin-top: 14px;
+}
+button:disabled {
+  opacity: 0.65;
+  cursor: default;
+}
+p {
+  font-size: 13px;
+  color: #57575e;
+  overflow-wrap: anywhere;
+}
+p.error {
+  color: #aa421c;
+}
+#open {
+  color: #002fa7;
+  border: 0;
+  padding: 3px;
+}
+[hidden] {
+  display: none !important;
+}
+#stats {
+  font-size: 13px;
+  color: #37373d;
+  margin-bottom: 12px;
+}
+#review {
+  border-color: #bdccee;
+  color: #002fa7;
+  background: #edf1fb;
+  font-weight: 600;
+}
+#stats > div {
+  padding: 7px 0;
+  border-bottom: 1px solid #e6e6e8;
+}
+#stats small {
+  margin-top: 2px;
+}
+header small {
+  font:
+    11px ui-monospace,
+    Menlo,
+    monospace;
+  margin: 0 0 0 auto;
+}
+.preview {
+  background-image:
+    linear-gradient(90deg, #002fa709 1px, transparent 1px),
+    linear-gradient(#002fa709 1px, transparent 1px);
+  background-size: 20px 20px;
+  border: 1px solid #e6e6e8;
+}
+#save:hover {
+  background: #002783;
+}
+#review:hover {
+  border-color: #002fa7;
+}
+@media (prefers-color-scheme: dark) {
+  body {
+    color-scheme: dark;
+    background: #060608;
+    color: #f4f4f6;
+  }
+  header img {
+    border-radius: 22%;
+    box-shadow: 0 0 0 1px #ffffff30;
+  }
+  select,
+  button,
+  .preview {
+    background: #14141a;
+    border-color: #282831;
+  }
+  #stats > div {
+    border-color: #282831;
+  }
+  p,
+  small,
+  #stats {
+    color: #b7b7c0;
+  }
+  #save {
+    background: #295bff;
+  }
+  #review,
+  #open {
+    color: #93aeff;
+  }
+  #review {
+    background: #14182c;
+    border-color: #344677;
+  }
+  p.error {
+    color: #ffab94;
+  }
+}
+#notes input,
+#notes textarea {
+  font: inherit;
+  color: inherit;
+  background: transparent;
+  border: 1px solid #8886;
+  border-radius: 7px;
+  box-sizing: border-box;
+  width: 100%;
+  padding: 5px 9px;
+  margin-top: 6px;
+}
+#notes textarea {
+  height: 54px;
+  resize: vertical;
+}

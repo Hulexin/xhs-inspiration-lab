@@ -1,0 +1,62 @@
+[
+  {
+    "id": "editorial",
+    "title": "极简杂志风",
+    "category": "观点",
+    "color": "#244237",
+    "paper": "#f6f1e6",
+    "accent": "#cd6339",
+    "heading": "把生活写成\n自己的语言",
+    "sub": "从身边的细节出发，写出打动人的真实感。",
+    "label": "SLOW JOURNAL",
+    "design": "米白纸面，深墨绿色衬线标题，留出三分之一的呼吸空间，橘红色页码。"
+  },
+  {
+    "id": "blue-cards",
+    "title": "蓝色知识卡",
+    "category": "教程",
+    "color": "#14338b",
+    "paper": "#e1ecff",
+    "accent": "#2862e5",
+    "heading": "如何建立\n灵感资料库",
+    "sub": "从一次收藏开始，建立可重复的创作习惯。",
+    "label": "METHOD LAB",
+    "design": "浅蓝卡片，深蓝粗标题，蓝色编号，分区组织步骤。"
+  },
+  {
+    "id": "bold",
+    "title": "撞色大字报",
+    "category": "品牌",
+    "color": "#fff2d8",
+    "paper": "#d94826",
+    "accent": "#ffe77c",
+    "heading": "好内容\n自有声量",
+    "sub": "品牌表达的第一步，是找到你在对谁说话。",
+    "label": "THE BIG IDEA",
+    "design": "朱红底色，奶油色大字，黄色强调符号，使用紧凑的粗体短句。"
+  },
+  {
+    "id": "list",
+    "title": "知识清单风",
+    "category": "清单",
+    "color": "#253723",
+    "paper": "#e3efbd",
+    "accent": "#527628",
+    "heading": "发布前的\n检查清单",
+    "sub": "重新核对标题、证据和图片来源。",
+    "label": "CHECK LIST",
+    "design": "嫩绿色底色配黑绿色文字，内容页使用编号清单与细分隔线。"
+  },
+  {
+    "id": "case",
+    "title": "深色案例集",
+    "category": "案例",
+    "color": "#fff6eb",
+    "paper": "#1c353c",
+    "accent": "#eebb77",
+    "heading": "一篇笔记的\n七天复盘",
+    "sub": "从读者反馈中，找到下一次的改进方向。",
+    "label": "CASE STUDY",
+    "design": "深青底色、金色序号，案例按背景、行动和结果展开。"
+  }
+]

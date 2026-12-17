@@ -1,0 +1,45 @@
+{
+  "name": "xhs-inspiration-lab",
+  "version": "1.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite --port 3290 --host 127.0.0.1 --strictPort",
+    "build": "node package-extension.mjs && tsc --noEmit && vite build && node offline.mjs",
+    "build:pages": "npm run build && node pages.mjs",
+    "preview": "vite preview --port 3290 --strictPort",
+    "test": "node tests/reader.mjs && node tests/flow.mjs",
+    "predev": "node package-extension.mjs"
+  },
+  "dependencies": {
+    "@fullcalendar/core": "^6.1.22",
+    "@fullcalendar/daygrid": "^6.1.22",
+    "@fullcalendar/interaction": "^6.1.22",
+    "@fullcalendar/react": "^6.1.22",
+    "@tiptap/pm": "^3.35.2",
+    "@tiptap/react": "^3.35.2",
+    "@tiptap/starter-kit": "^3.35.2",
+    "dexie": "^4",
+    "dompurify": "^3",
+    "echarts": "^6",
+    "fflate": "^0.8.4",
+    "lucide-react": "^0.511.0",
+    "papaparse": "^5.7.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/papaparse": "^5.5.3",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^4.7.0",
+    "playwright-core": "^1.57.0",
+    "prettier": "^3.10.3",
+    "typescript": "^5.9.3",
+    "vite": "^6.4.6"
+  },
+  "license": "MIT",
+  "homepage": "https://lifeas.work/xhslab/",
+  "repository": "github:Hulexin/xhs-inspiration-lab"
+}

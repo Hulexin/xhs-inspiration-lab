@@ -1,0 +1,20 @@
+{
+  "name": "小红书灵感实验室",
+  "short_name": "小红书灵感实验室",
+  "start_url": "./",
+  "display": "standalone",
+  "theme_color": "#ffffff",
+  "background_color": "#ffffff",
+  "icons": [
+    {
+      "src": "k-192.png",
+      "type": "image/png",
+      "sizes": "192x192"
+    },
+    {
+      "src": "k-512.png",
+      "type": "image/png",
+      "sizes": "512x512"
+    }
+  ]
+}

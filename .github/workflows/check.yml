@@ -1,0 +1,64 @@
+name: Build and test
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 16
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm audit --audit-level=high
+      - run: npm run build:pages
+      - run: npx playwright-core install --with-deps chromium
+      - name: Browser and extension regression tests
+        run: |
+          npm run preview -- --host 127.0.0.1 &
+          curl --retry 15 --retry-connrefused --retry-delay 1 -fsS http://127.0.0.1:3290/ >/dev/null
+          npm test
+          for suite in theme gallery recovery extension volumes; do
+            node tests/$suite.mjs
+          done
+      - uses: actions/upload-artifact@v4
+        with:
+          name: xhslab
+          path: pages/public/xhslab/
+          if-no-files-found: error
+  sync:
+    needs: verify
+    if: github.repository == 'Hulexin/xhs-inspiration-lab' && github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && vars.SYNC_DEMO == 'true'
+    runs-on: ubuntu-latest
+    concurrency: sync-xhslab
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          repository: Hulexin/hulexin.github.io
+          ref: main
+          token: ${{ secrets.LIFEAS_WORK_TOKEN }}
+          path: website
+      - uses: actions/download-artifact@v5
+        with:
+          name: xhslab
+          path: site
+      - name: Sync only the lab directory
+        run: |
+          test -s site/index.html
+          test -s site/xhs-lab-extension.zip
+          test ! -L website/public && test ! -L website/public/xhslab || exit 1
+          rsync -a --delete site/ website/public/xhslab/
+          cd website
+          git add -- public/xhslab/
+          git diff --cached --quiet && exit 0
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m "Update xhslab from $GITHUB_SHA" -- public/xhslab/
+          git push origin HEAD:main

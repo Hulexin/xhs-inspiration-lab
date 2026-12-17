@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <title>小红书灵感实验室</title>
+    <link rel="stylesheet" href="popup.css" />
+  </head>
+  <body>
+    <header><img src="icon.png" width="30" />小红书灵感实验室</header>
+    <main hidden>
+      <div class="preview">
+        <strong id="title"></strong><small id="meta"></small>
+      </div>
+      <div id="stats"></div>
+      <label for="brand">保存到品牌</label
+      ><select id="brand"></select>
+      <div id="notes">
+        <input id="category" maxlength="80" placeholder="分类（选填）" /><input
+          id="tags"
+          maxlength="500"
+          placeholder="标签，用逗号分隔"
+        /><textarea
+          id="why"
+          maxlength="2000"
+          placeholder="为什么收藏它？"
+        ></textarea>
+      </div>
+      <button id="save">收藏图文</button>
+      <button id="review">采集复盘数据 →</button>
+    </main>
+    <p role="status">正在读取笔记与品牌…</p>
+    <button id="open">打开灵感实验室 ↗</button>
+    <script src="popup.js"></script>
+  </body>
+</html>
