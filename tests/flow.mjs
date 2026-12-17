@@ -243,6 +243,7 @@ try {
     art.getByText("下载 PNG").first().click(),
   ]);
   assert.equal(readFileSync(await dl.path()).readUInt32BE(16), 1080);
+  await p.waitForFunction(() => !!navigator.serviceWorker.controller);
   await p.context().setOffline(true);
   await p.reload();
   await p.locator(".wall").waitFor({ state: "attached" });
