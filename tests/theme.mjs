@@ -26,11 +26,27 @@ try {
   await p.setViewportSize({ width: 1430, height: 900 });
   await p.getByText("体验示例", { exact: true }).click();
   await p.locator(".idea img").first().waitFor();
+  const guide = p.getByRole("button", { name: "新手引导" });
+  const plugin = p.getByRole("button", { name: "安装收藏插件" });
+  async function checkGuide() {
+    const a = await guide.boundingBox();
+    const b = await plugin.boundingBox();
+    assert.ok(a && b && a.x + a.width <= b.x);
+    await guide.click();
+    const dialog = p.locator("dialog");
+    await dialog.getByText("新手引导").waitFor();
+    assert.equal(await dialog.locator("li").count(), 6);
+    assert.ok(await dialog.evaluate((el) => el.scrollWidth <= el.clientWidth));
+    await p.keyboard.press("Escape");
+    await dialog.waitFor({ state: "hidden" });
+  }
+  await checkGuide();
   await snap("day");
   await p.getByLabel("切换到深色模式").click();
   await p.reload();
   await p.locator(".idea img").first().waitFor();
   assert.equal(await p.locator("html").getAttribute("data-theme"), "dark");
+  await checkGuide();
   await snap("dark");
   for (const [name, label] of [
     ["schedule", "发布排期"],
@@ -51,8 +67,12 @@ try {
   await p.getByLabel("切换到浅色模式").click();
   for (const width of [1140, 975, 820, 390, 320]) {
     await p.setViewportSize({ width, height: 800 });
+    await checkGuide();
     await snap("w" + width);
   }
+  await guide.click();
+  await p.getByRole("button", { name: "前往数据备份" }).click();
+  await p.getByText("导出全部数据", { exact: true }).waitFor();
   assert.deepEqual(errors, []);
   console.log("Theme persistence, views and widths passed");
 } finally {

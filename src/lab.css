@@ -105,6 +105,16 @@ aside {
   width: 18px;
   height: 18px;
 }
+.repo-link {
+  gap: 8px;
+  flex: none;
+  text-decoration: none;
+}
+.repo-link svg:last-child {
+  margin-left: auto;
+  width: 15px;
+  color: var(--muted);
+}
 .nav.active {
   background: var(--soft);
   color: var(--accent);
@@ -513,7 +523,8 @@ dialog::backdrop {
     gap: 7px;
   }
   .top .ext-help {
-    display: none;
+    padding: 8px;
+    flex: none;
   }
   .top .primary {
     padding: 8px 10px;
@@ -772,5 +783,61 @@ dialog::backdrop {
 @media (max-width: 980px) {
   .ref-gallery .ref-view {
     max-height: 32dvh;
+  }
+}
+
+.beginner-guide {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+.beginner-guide li {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 12px;
+}
+.beginner-guide li + li {
+  border-top: 1px solid var(--line);
+  margin-top: 14px;
+  padding-top: 14px;
+}
+.beginner-guide b {
+  background: var(--soft);
+  color: var(--accent);
+  border-radius: 8px;
+  font: 600 13px/32px monospace;
+  text-align: center;
+  width: 32px;
+  height: 32px;
+}
+.guide-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+.guide-heading h3 {
+  margin: 0;
+  font-size: 15px;
+}
+.guide-heading button {
+  color: var(--accent);
+  font-size: 13px;
+  padding: 6px 0;
+  gap: 2px;
+}
+.beginner-guide p {
+  color: var(--body);
+  font-size: 14px;
+  line-height: 1.7;
+  margin: 4px 0 0;
+}
+@media (max-width: 480px) {
+  .top .primary {
+    font-size: 0;
+    gap: 0;
+  }
+  .top {
+    gap: 4px;
   }
 }

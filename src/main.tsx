@@ -4,6 +4,8 @@ import { createRoot } from "react-dom/client";
 import { useState, useEffect, useRef, lazy, Suspense } from "react";
 import { liveQuery } from "dexie";
 import {
+  Github,
+  ArrowUpRight,
   Layers3,
   Files,
   CalendarDays,
@@ -31,6 +33,7 @@ import { expireTrash } from "./store";
 import { initialize, sampleBrand } from "./demo";
 import { Wall, Idea } from "./Wall";
 import { Library, Writer } from "./Writing";
+import { BeginnerGuide } from "./BeginnerGuide";
 import { Manage } from "./Manage";
 import "./style.css";
 import "./lab.css";
@@ -95,6 +98,7 @@ function App() {
     [side, show] = useState(false),
     [due, remind] = useState(false),
     [error, fail] = useState("");
+  const [guide, setGuide] = useState(false);
   const [loaded, loose] = useState("");
   const [welcome, welcomeSet] = useState(false),
     [starting, start] = useState(false);
@@ -384,6 +388,17 @@ function App() {
               </button>
             </div>
           ))}
+          <a
+            className="btn nav repo-link"
+            href="https://github.com/Hulexin/xhs-inspiration-lab"
+            target="_blank"
+            rel="noopener noreferrer"
+            title="在新标签页打开 GitHub"
+          >
+            <Github aria-hidden="true" />
+            GitHub
+            <ArrowUpRight aria-hidden="true" />
+          </a>
           <button className="local" onClick={() => go("数据备份")}>
             <HardDrive />
             {due ? "建议备份数据" : "数据保存在本机"}
@@ -420,6 +435,16 @@ function App() {
             </label>
             <button
               className="ext-help"
+              aria-label="新手引导"
+              aria-haspopup="dialog"
+              title="新手引导"
+              onClick={() => setGuide(true)}
+            >
+              <BookOpen />
+              新手引导
+            </button>
+            <button
+              className="ext-help"
               aria-label="安装收藏插件"
               title="安装收藏插件"
               onClick={() => go("设置")}
@@ -430,6 +455,8 @@ function App() {
             <ThemeButton />
             <button
               className="primary"
+              aria-label="快速收藏"
+              title="快速收藏"
               onClick={() => edit(make("idea", brand.id))}
             >
               <Plus />
@@ -510,6 +537,7 @@ function App() {
             </Suspense>
           </div>
         </main>
+        {guide && <BeginnerGuide close={() => setGuide(false)} go={go} />}
         {modal && <Idea key={modal.id} initial={modal} />}
         {msg && (
           <div className="toast" role="status">
