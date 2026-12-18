@@ -818,9 +818,6 @@ kbd {
 .paper .headline {
   font-size: 25px;
   font-weight: bold;
-  padding-left: 0;
-  border: none;
-  box-shadow: none;
 }
 .editor {
   border-block: 1px solid var(--line);

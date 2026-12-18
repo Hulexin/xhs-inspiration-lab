@@ -459,7 +459,6 @@ export function Writer({
           {!r.title.trim() && postTitle(r) && (
             <small>正在使用正文首行标题。填写上方文章标题可以覆盖它。</small>
           )}
-          {field("point", "我的核心观点", false, "这篇内容最想告诉读者什么？")}
           <details>
             <summary>目标读者 · 个人经验 · 内容大纲</summary>
             {field("audience", "目标读者")}

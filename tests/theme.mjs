@@ -61,6 +61,17 @@ try {
   }
   await p.getByText("新建内容", { exact: true }).click();
   await p.locator(".tiptap").waitFor();
+  assert.equal(await p.getByLabel("我的核心观点").count(), 0);
+  const title = p.getByLabel("文章标题");
+  assert.equal(
+    await title.evaluate((el) => getComputedStyle(el).borderTopStyle),
+    "solid",
+  );
+  assert.ok(
+    await title.evaluate(
+      (el) => parseFloat(getComputedStyle(el).borderTopWidth) > 0,
+    ),
+  );
   await snap("write");
   await p.locator("aside .nav").first().click();
   await p.locator(".idea img").first().waitFor();
