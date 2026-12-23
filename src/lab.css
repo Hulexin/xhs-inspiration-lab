@@ -841,3 +841,35 @@ dialog::backdrop {
     gap: 4px;
   }
 }
+
+.review-article {
+  display: flex;
+  gap: 16px;
+  align-items: flex-start;
+}
+.review-cover {
+  width: 78px;
+  aspect-ratio: 3 / 4;
+  flex: none;
+  overflow: hidden;
+  border-radius: 8px;
+  background: var(--subtle);
+  display: grid;
+  place-items: center;
+  color: var(--muted);
+  font-size: 11px;
+}
+.review-cover button,
+.review-cover img {
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  object-fit: cover;
+}
+.review-details {
+  min-width: 0;
+  flex: 1;
+}
+.cover-upload { cursor: pointer; position: relative; }
+.cover-upload input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+.cover-upload:focus-within { outline: 2px solid var(--accent); }

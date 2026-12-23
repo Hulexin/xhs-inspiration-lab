@@ -64,6 +64,20 @@ export function creatorRows() {
     }
     return idOf(row.dataset.noteId);
   }
+  function cover(el) {
+    const src =
+      el?.querySelector("img")?.currentSrc ||
+      el?.querySelector("img")?.src ||
+      "";
+    try {
+      const u = new URL(src);
+      return u.protocol === "https:" && /^[\w-]+\.xhscdn\.com$/.test(u.hostname)
+        ? u.href
+        : "";
+    } catch {
+      return "";
+    }
+  }
   function add(r) {
     if (!r.标题 && !r.笔记ID) return;
     if (r.笔记ID)
@@ -87,6 +101,7 @@ export function creatorRows() {
         发布时间: timestamp(card.querySelector(".note-card__row--time")),
         笔记ID: readId(card),
         来源: "笔记管理",
+        封面地址: cover(card),
       };
       if (!r.发布时间) continue;
       ["阅读量", "评论", "点赞", "收藏", "分享"].forEach((k, i) => {
@@ -109,6 +124,7 @@ export function creatorRows() {
         发布时间: timestamp(info.querySelector(".publish-time")),
         笔记ID: idOf(new URL(location.href).searchParams.get("noteId")),
         来源: "笔记数据详情",
+        封面地址: cover(info),
       };
       for (const block of blocks) {
         const k = key(text(block.querySelector(".des")));
@@ -160,6 +176,7 @@ export function creatorRows() {
       if (!cells.length) continue;
       const r = { 笔记ID: readId(row) };
       cells.forEach((cell, i) => {
+        if (!r.封面地址) r.封面地址 = cover(cell);
         const k = headers[i],
           v = text(cell);
         if (!k || !v) return;

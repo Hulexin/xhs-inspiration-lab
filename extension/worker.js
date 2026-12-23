@@ -140,7 +140,19 @@ async function run(msg) {
       JSON.stringify(rows) !== JSON.stringify(msg.rows)
     )
       throw Error("页面或数据已变化，请重新打开插件核对");
-    return preview(msg, rows);
+    const enriched = [];
+    for (const row of rows) {
+      const { 封面地址, ...fields } = row;
+      let cover = "";
+      if (封面地址) {
+        try {
+          const file = await image(封面地址);
+          if (file) cover = "data:" + file.type + ";base64," + file.data;
+        } catch {}
+      }
+      enriched.push({ ...fields, 封面数据: cover });
+    }
+    return preview(msg, enriched);
   }
   if (msg.op === "init" && note.creator)
     return { ...(await workspace()), creator: true, rows, url: note.url };

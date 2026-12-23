@@ -6,9 +6,10 @@ import * as charts from "echarts/core";
 import { LineChart } from "echarts/charts";
 import { TooltipComponent, GridComponent } from "echarts/components";
 import { CanvasRenderer } from "echarts/renderers";
-import { useDesk, Dialog, Input, Desk } from "./ui";
+import { useDesk, Dialog, Input, Desk, Pic } from "./ui";
 import {
   db,
+  asset,
   make,
   metrics,
   Row,
@@ -143,6 +144,7 @@ function analyze(d: Desk, table: string[][]): Item[] {
           title,
           url,
           published: date,
+          images: f.封面资源 ? [f.封面资源] : [],
           status: "published",
         }),
         manager: f.来源 === "笔记管理" && !url && !note && !!title && !!date,
@@ -206,6 +208,10 @@ async function commit(items: Item[], brand: Row) {
         )
           throw Error("作品已存在，不能重复建立");
         await db.docs.add({ ...p, rev: 1 });
+      }
+      if (x.row.images.length && !p.images.length && x.match !== "new") {
+        p = { ...p, images: x.row.images, rev: p.rev + 1, updated: local() };
+        await db.docs.put(p);
       }
       if (!x.at || x.at > local() || (p.published && x.at < p.published))
         throw Error("采集时间应在发布后且不能晚于现在");
@@ -796,41 +802,68 @@ export default function Reviews({
       )}
       {rows.map((p) => (
         <section className="panel" key={p.id}>
-          <div className="bar">
-            {p.url ? (
-              <a href={p.url} target="_blank" rel="noreferrer">
-                {postTitle(p) || "未命名稿件"} ↗
-              </a>
-            ) : (
-              <b>{postTitle(p) || "未命名稿件"}</b>
-            )}
-            <small>已发布 {elapsed(p.published)}</small>
-            <div className="grow" />
-            <button onClick={() => d.go("创作", p.id)}>稿件</button>
-            <button className="soft" onClick={() => set(p.id)}>
-              录入 / 复盘
-            </button>
-          </div>
-          <div className="bar">
-            {[
-              ...new Set([
-                metric,
-                "点赞",
-                "收藏",
-                "评论",
-                "分享",
-                ...rateLabels,
-              ]),
-            ].map((k) => (
-              <span className="chip" key={k}>
-                {k}{" "}
-                {value(p.latest, k) == null
-                  ? "—"
-                  : (approximate(p, k) ? "约" : "") +
-                    value(p.latest, k) +
-                    (rateLabels.includes(k) ? "%" : "")}
-              </span>
-            ))}
+          <div className="review-article">
+            <div className="review-cover">
+              {p.images[0] ? (
+                <Pic id={p.images[0]} alt="作品封面" thumb zoom />
+              ) : (
+                <span>暂无封面</span>
+              )}
+            </div>
+            <div className="review-details">
+              <div className="bar">
+                {p.url ? (
+                  <a href={p.url} target="_blank" rel="noreferrer">
+                    {postTitle(p) || "未命名稿件"} ↗
+                  </a>
+                ) : (
+                  <b>{postTitle(p) || "未命名稿件"}</b>
+                )}
+                <small>
+                  发布时间 {p.published.replace("T", " ") || "未记录"} · 已发布{" "}
+                  {elapsed(p.published)}
+                </small>
+                <label className="btn outline cover-upload">
+                  {p.images.length ? "更换封面" : "添加封面"}
+                  <input type="file" accept="image/jpeg,image/png,image/webp,image/avif,image/gif" onChange={async (e) => {
+                    const file = e.target.files?.[0];
+                    if (!file) return;
+                    try {
+                      const id = await asset(file);
+                      await put({ ...p, images: [id, ...p.images.filter(x => x !== id)] });
+                      d.notice("封面已保存");
+                    } catch (err) { d.notice(saveError(err)); }
+                    e.target.value = "";
+                  }} />
+                </label>
+                <div className="grow" />
+                <button onClick={() => d.go("创作", p.id)}>稿件</button>
+                <button className="soft" onClick={() => set(p.id)}>
+                  录入 / 复盘
+                </button>
+              </div>
+              <div className="bar">
+                {[
+                  ...new Set([
+                    metric,
+                    "点赞",
+                    "收藏",
+                    "评论",
+                    "分享",
+                    ...rateLabels,
+                  ]),
+                ].map((k) => (
+                  <span className="chip" key={k}>
+                    {k}{" "}
+                    {value(p.latest, k) == null
+                      ? "—"
+                      : (approximate(p, k) ? "约" : "") +
+                        value(p.latest, k) +
+                        (rateLabels.includes(k) ? "%" : "")}
+                  </span>
+                ))}
+              </div>
+            </div>
           </div>
         </section>
       ))}

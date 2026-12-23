@@ -1,6 +1,7 @@
 import { localReader } from "./capture";
 import {
   db,
+  asset,
   getSetting,
   hash,
   key,
@@ -42,6 +43,26 @@ async function request(op: string, id: string, payload: unknown) {
         .min(1)
         .max(200)
         .parse(payload);
+      for (const row of rows) {
+        const data = row.封面数据;
+        delete row.封面数据;
+        delete row.封面地址;
+        if (
+          typeof data === "string" &&
+          data.length < 23000000 &&
+          /^data:image\/(jpeg|png|gif|webp|avif);base64,/.test(data)
+        ) {
+          try {
+            const [header, body] = data.split(",");
+            const bytes = Uint8Array.from(atob(body), (c) => c.charCodeAt(0));
+            row.封面资源 = await asset(
+              new Blob([bytes], { type: header.slice(5, -7) }),
+            );
+          } catch {
+            /* Continue importing metrics without a cover. */
+          }
+        }
+      }
       const event = new CustomEvent("lab-review", {
         detail: { brand: id, rows },
         cancelable: true,
