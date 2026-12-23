@@ -209,8 +209,14 @@ async function commit(items: Item[], brand: Row) {
           throw Error("作品已存在，不能重复建立");
         await db.docs.add({ ...p, rev: 1 });
       }
-      if (x.row.images.length && !p.images.length && x.match !== "new") {
-        p = { ...p, images: x.row.images, rev: p.rev + 1, updated: local() };
+      if (x.row.images.length && x.match !== "new") {
+        const cover = x.row.images[0];
+        p = {
+          ...p,
+          images: [cover, ...p.images.filter((id) => id !== cover)],
+          rev: p.rev + 1,
+          updated: local(),
+        };
         await db.docs.put(p);
       }
       if (!x.at || x.at > local() || (p.published && x.at < p.published))
@@ -825,16 +831,25 @@ export default function Reviews({
                 </small>
                 <label className="btn outline cover-upload">
                   {p.images.length ? "更换封面" : "添加封面"}
-                  <input type="file" accept="image/jpeg,image/png,image/webp,image/avif,image/gif" onChange={async (e) => {
-                    const file = e.target.files?.[0];
-                    if (!file) return;
-                    try {
-                      const id = await asset(file);
-                      await put({ ...p, images: [id, ...p.images.filter(x => x !== id)] });
-                      d.notice("封面已保存");
-                    } catch (err) { d.notice(saveError(err)); }
-                    e.target.value = "";
-                  }} />
+                  <input
+                    type="file"
+                    accept="image/jpeg,image/png,image/webp,image/avif,image/gif"
+                    onChange={async (e) => {
+                      const file = e.target.files?.[0];
+                      if (!file) return;
+                      try {
+                        const id = await asset(file);
+                        await put({
+                          ...p,
+                          images: [id, ...p.images.filter((x) => x !== id)],
+                        });
+                        d.notice("封面已保存");
+                      } catch (err) {
+                        d.notice(saveError(err));
+                      }
+                      e.target.value = "";
+                    }}
+                  />
                 </label>
                 <div className="grow" />
                 <button onClick={() => d.go("创作", p.id)}>稿件</button>

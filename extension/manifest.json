@@ -1,6 +1,6 @@
 {
   "manifest_version": 3,
-  "version": "1.3.2",
+  "version": "1.3.3",
   "name": "小红书灵感实验室 · 一键收藏",
   "description": "在打开的小红书笔记页选择品牌，收藏图文与互动数，预览导入笔记和创作后台的复盘数据。",
   "permissions": [

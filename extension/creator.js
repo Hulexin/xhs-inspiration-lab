@@ -65,10 +65,13 @@ export function creatorRows() {
     return idOf(row.dataset.noteId);
   }
   function cover(el) {
-    const src =
-      el?.querySelector("img")?.currentSrc ||
-      el?.querySelector("img")?.src ||
-      "";
+    const thumbnail = el?.matches(".thumbnail")
+      ? el
+      : el?.querySelector(".thumbnail");
+    const img = thumbnail?.matches("img")
+      ? thumbnail
+      : thumbnail?.querySelector("img");
+    const src = img?.currentSrc || img?.src || "";
     try {
       const u = new URL(src);
       return u.protocol === "https:" && /^[\w-]+\.xhscdn\.com$/.test(u.hostname)

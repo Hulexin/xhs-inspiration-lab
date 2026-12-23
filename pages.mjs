@@ -32,7 +32,7 @@ manifest.host_permissions = [
   `https://${target.hostname}/*`,
   "https://*.xhscdn.com/*",
 ];
-manifest.version = "1.3.2";
+manifest.version = "1.3.3";
 manifest.name += `（${target.host}）`;
 files["manifest.json"] = strToU8(JSON.stringify(manifest, null, 2));
 const worker = strFromU8(files["worker.js"]);
