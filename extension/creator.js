@@ -68,18 +68,36 @@ export function creatorRows() {
     const thumbnail = el?.matches(".thumbnail")
       ? el
       : el?.querySelector(".thumbnail");
-    const img = thumbnail?.matches("img")
+    if (!thumbnail) return "";
+    const img = thumbnail.matches("img")
       ? thumbnail
-      : thumbnail?.querySelector("img");
-    const src = img?.currentSrc || img?.src || "";
-    try {
-      const u = new URL(src);
-      return u.protocol === "https:" && /^[\w-]+\.xhscdn\.com$/.test(u.hostname)
-        ? u.href
-        : "";
-    } catch {
-      return "";
+      : thumbnail.querySelector("img");
+    const nodes = [img, thumbnail, ...thumbnail.querySelectorAll("*")].filter(
+      Boolean,
+    );
+    for (const node of nodes) {
+      const background = getComputedStyle(node).backgroundImage;
+      const bg = background.match(/url\(["']?(.*?)["']?\)/)?.[1];
+      const sources = [
+        node.currentSrc,
+        node.getAttribute("data-src"),
+        node.getAttribute("data-original"),
+        node.getAttribute("src"),
+        bg,
+      ];
+      for (const src of sources) {
+        if (!src) continue;
+        try {
+          const u = new URL(src, location.href);
+          if (
+            u.protocol === "https:" &&
+            /^[\w-]+\.xhscdn\.com$/.test(u.hostname)
+          )
+            return u.href;
+        } catch {}
+      }
     }
+    return "";
   }
   function add(r) {
     if (!r.标题 && !r.笔记ID) return;
