@@ -83,22 +83,31 @@ async function current(tabId) {
   });
   return { ...res.result, ...counts(data?.result || {}) };
 }
+function allowedImageHost(hostname) {
+  return /(?:^|\.)(?:xhscdn\.com|xiaohongshu\.com)$/i.test(hostname);
+}
 async function image(raw) {
   const u = new URL(raw);
   if (
-    !/^[-\w]+\.xhscdn\.com$/.test(u.hostname) ||
-    u.protocol !== "https:" ||
+    !allowedImageHost(u.hostname) ||
+    !/^https?:$/.test(u.protocol) ||
     u.port ||
     u.username ||
     u.password
   )
     return;
+  u.protocol = "https:";
   const res = await fetch(u, {
     credentials: "omit",
-    redirect: "error",
+    redirect: "follow",
     referrerPolicy: "no-referrer",
     signal: AbortSignal.timeout(9000),
   });
+  if (res.url) {
+    const finalUrl = new URL(res.url);
+    if (finalUrl.protocol !== "https:" || !allowedImageHost(finalUrl.hostname))
+      return;
+  }
   const type = res.headers
     .get("content-type")
     ?.split(";")[0]
@@ -130,6 +139,7 @@ async function run(msg) {
         {
           标题: note.title,
           作品链接: note.url,
+          封面地址: note.photos?.[0]?.[0] || "",
           ...note.stats,
           约数: note.approx.join(","),
         },

@@ -64,37 +64,78 @@ export function creatorRows() {
     }
     return idOf(row.dataset.noteId);
   }
+  function normalizeCoverUrl(raw) {
+    if (!raw || raw === "none" || raw.startsWith("data:")) return "";
+    try {
+      const u = new URL(raw, location.href);
+      if (
+        !/^https?:$/.test(u.protocol) ||
+        u.port ||
+        u.username ||
+        u.password ||
+        !/(?:^|\.)(?:xhscdn\.com|xiaohongshu\.com)$/i.test(u.hostname) ||
+        /avatar|fe-platform/i.test(u.hostname) ||
+        /avatar/i.test(u.pathname)
+      )
+        return "";
+      u.protocol = "https:";
+      return u.href;
+    } catch {
+      return "";
+    }
+  }
+  function extractUrls(node) {
+    const out = [];
+    if (!node || node.nodeType !== 1) return out;
+    if (node.tagName === "IMG") {
+      if (node.naturalWidth > 0 && node.naturalWidth < 40) return out;
+      if (node.currentSrc) out.push(node.currentSrc);
+      const srcset = node.getAttribute("srcset");
+      if (srcset) {
+        const first = srcset.split(",")[0]?.trim().split(/\s+/)[0];
+        if (first) out.push(first);
+      }
+      for (const attr of ["data-src", "data-original", "data-lazy-src", "src"]) {
+        const v = node.getAttribute(attr);
+        if (v) out.push(v);
+      }
+    }
+    const bg = getComputedStyle(node).backgroundImage || "";
+    for (const m of bg.matchAll(/url\(["']?([^"')]+)["']?\)/g)) {
+      if (m[1]) out.push(m[1]);
+    }
+    const style = node.getAttribute("style") || "";
+    for (const m of style.matchAll(/url\(["']?([^"')]+)["']?\)/g)) {
+      if (m[1]) out.push(m[1]);
+    }
+    return out;
+  }
   function cover(el) {
-    const thumbnail = el?.matches(".thumbnail")
-      ? el
-      : el?.querySelector(".thumbnail");
-    if (!thumbnail) return "";
-    const img = thumbnail.matches("img")
-      ? thumbnail
-      : thumbnail.querySelector("img");
-    const nodes = [img, thumbnail, ...thumbnail.querySelectorAll("*")].filter(
-      Boolean,
-    );
-    for (const node of nodes) {
-      const background = getComputedStyle(node).backgroundImage;
-      const bg = background.match(/url\(["']?(.*?)["']?\)/)?.[1];
-      const sources = [
-        node.currentSrc,
-        node.getAttribute("data-src"),
-        node.getAttribute("data-original"),
-        node.getAttribute("src"),
-        bg,
+    if (!el) return "";
+    const preferred = el.matches(
+      '.thumbnail,.note-card__cover,.note-cover,.cover,[class*="thumb"],[class*="cover"]',
+    )
+      ? [el]
+      : [
+          ...el.querySelectorAll(
+            '.thumbnail,.note-card__cover,.note-cover,.cover,[class*="thumb"],[class*="cover"]',
+          ),
+        ];
+    const scopes = preferred.length ? [...preferred, el] : [el];
+    const seen = new Set();
+    for (const scope of scopes) {
+      const nodes = [
+        scope,
+        ...scope.querySelectorAll('img,[style*="background"],[class*="img"],[class*="pic"],[class*="cover"],[class*="thumb"]'),
+        ...(scope === el ? [] : [...scope.querySelectorAll("*")]),
       ];
-      for (const src of sources) {
-        if (!src) continue;
-        try {
-          const u = new URL(src, location.href);
-          if (
-            u.protocol === "https:" &&
-            /^[\w-]+\.xhscdn\.com$/.test(u.hostname)
-          )
-            return u.href;
-        } catch {}
+      for (const node of nodes) {
+        if (!node || seen.has(node)) continue;
+        seen.add(node);
+        for (const raw of extractUrls(node)) {
+          const href = normalizeCoverUrl(raw);
+          if (href) return href;
+        }
       }
     }
     return "";
@@ -145,7 +186,7 @@ export function creatorRows() {
         发布时间: timestamp(info.querySelector(".publish-time")),
         笔记ID: idOf(new URL(location.href).searchParams.get("noteId")),
         来源: "笔记数据详情",
-        封面地址: cover(info),
+        封面地址: cover(info) || cover(info.parentElement),
       };
       for (const block of blocks) {
         const k = key(text(block.querySelector(".des")));
@@ -228,7 +269,10 @@ export function creatorRows() {
       ),
     );
     if (id || title) {
-      const r = { 标题: title, 笔记ID: id };
+      const noteRoot =
+        document.querySelector(".note-info,.note-detail,.note-header,.note-copy")
+          ?.parentElement || document.body;
+      const r = { 标题: title, 笔记ID: id, 封面地址: cover(noteRoot) };
       for (const el of document.querySelectorAll("div,span,p,dt,label")) {
         if (!visible(el) || el.children.length) continue;
         const k = key(text(el));

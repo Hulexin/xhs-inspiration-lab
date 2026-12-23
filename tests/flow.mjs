@@ -231,18 +231,14 @@ try {
   console.log("mobile, migration, damaged backup passed");
   await nav("图文风格库");
   const style = unzipSync(await file(() => click("下载 Skill")));
-  const html = dec(style["examples/可编辑示例.html"]);
+  assert.ok(dec(style["baize-xhs-cards/SKILL.md"]).includes("baize-xhs-cards"));
+  const html = dec(style["baize-xhs-cards/examples/sample-deck.html"]);
   const art = await b.newPage();
-  collect(art);
+  art.on("pageerror", (e) => errs.push(e.message));
   art.setDefaultTimeout(4000);
   await art.setContent(html);
-  await art.locator("canvas").first().waitFor();
-  await art.locator("textarea").first().fill("我的标题");
-  const [dl] = await Promise.all([
-    art.waitForEvent("download"),
-    art.getByText("下载 PNG").first().click(),
-  ]);
-  assert.equal(readFileSync(await dl.path()).readUInt32BE(16), 1080);
+  await art.locator(".card-viewport").first().waitFor();
+  await art.close();
   await p.waitForFunction(() => !!navigator.serviceWorker.controller);
   await p.context().setOffline(true);
   await p.reload();

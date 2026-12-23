@@ -31,8 +31,9 @@ const manifest = JSON.parse(strFromU8(files["manifest.json"]));
 manifest.host_permissions = [
   `https://${target.hostname}/*`,
   "https://*.xhscdn.com/*",
+  "https://*.xiaohongshu.com/*",
 ];
-manifest.version = "1.3.4";
+manifest.version = "1.3.5";
 manifest.name += `（${target.host}）`;
 files["manifest.json"] = strToU8(JSON.stringify(manifest, null, 2));
 const worker = strFromU8(files["worker.js"]);

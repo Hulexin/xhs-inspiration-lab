@@ -1,62 +1,133 @@
 [
   {
-    "id": "editorial",
-    "title": "极简杂志风",
-    "category": "观点",
-    "color": "#244237",
-    "paper": "#f6f1e6",
-    "accent": "#cd6339",
-    "heading": "把生活写成\n自己的语言",
-    "sub": "从身边的细节出发，写出打动人的真实感。",
-    "label": "SLOW JOURNAL",
-    "design": "米白纸面，深墨绿色衬线标题，留出三分之一的呼吸空间，橘红色页码。"
+    "id": "baize-xhs-cards",
+    "title": "白泽红黑编辑风",
+    "category": "商业增长",
+    "design": "瑞士国际主义红黑极简网格风：画廊纸白底色、品牌正红与极黑强对比、0px 锐利直角建筑网格，适合出海增长策略、数据证明与渠道评估卡片。",
+    "slides": [
+      "./skills/preview/baize-xhs-cards-01.jpg",
+      "./skills/preview/baize-xhs-cards-02.jpg",
+      "./skills/preview/baize-xhs-cards-03.jpg",
+      "./skills/preview/baize-xhs-cards-04.jpg",
+      "./skills/preview/baize-xhs-cards-05.jpg",
+      "./skills/preview/baize-xhs-cards-06.jpg",
+      "./skills/preview/baize-xhs-cards-07.jpg"
+    ],
+    "zip": "./skills/baize-xhs-cards.zip",
+    "example": "baize-xhs-cards/examples/sample-deck.html"
   },
   {
-    "id": "blue-cards",
-    "title": "蓝色知识卡",
-    "category": "教程",
-    "color": "#14338b",
-    "paper": "#e1ecff",
-    "accent": "#2862e5",
-    "heading": "如何建立\n灵感资料库",
-    "sub": "从一次收藏开始，建立可重复的创作习惯。",
-    "label": "METHOD LAB",
-    "design": "浅蓝卡片，深蓝粗标题，蓝色编号，分区组织步骤。"
+    "id": "klein-xhs-cards",
+    "title": "克莱因深蓝研报风",
+    "category": "复盘研报",
+    "design": "画廊纸白配克莱因深蓝与极黑线框，结构严谨清晰，适合广告投放复盘顺序、指标分层、诊断矩阵与执行 SOP 卡片。",
+    "slides": [
+      "./skills/preview/klein-xhs-cards-01.jpg",
+      "./skills/preview/klein-xhs-cards-02.jpg",
+      "./skills/preview/klein-xhs-cards-03.jpg",
+      "./skills/preview/klein-xhs-cards-04.jpg",
+      "./skills/preview/klein-xhs-cards-05.jpg",
+      "./skills/preview/klein-xhs-cards-06.jpg",
+      "./skills/preview/klein-xhs-cards-07.jpg"
+    ],
+    "zip": "./skills/klein-xhs-cards.zip",
+    "example": "klein-xhs-cards/examples/sample-deck.html"
   },
   {
-    "id": "bold",
-    "title": "撞色大字报",
-    "category": "品牌",
-    "color": "#fff2d8",
-    "paper": "#d94826",
-    "accent": "#ffe77c",
-    "heading": "好内容\n自有声量",
-    "sub": "品牌表达的第一步，是找到你在对谁说话。",
-    "label": "THE BIG IDEA",
-    "design": "朱红底色，奶油色大字，黄色强调符号，使用紧凑的粗体短句。"
+    "id": "lime-xhs-cards",
+    "title": "酸橙荧光绿增长风",
+    "category": "商业增长",
+    "design": "冷灰白画布配酸橙荧光绿马克笔高光、极黑线框与钴蓝索引，极具现代科技感，适合增长研报、平台拆解与选型对比清单。",
+    "slides": [
+      "./skills/preview/lime-xhs-cards-01.jpg",
+      "./skills/preview/lime-xhs-cards-02.jpg",
+      "./skills/preview/lime-xhs-cards-03.jpg",
+      "./skills/preview/lime-xhs-cards-04.jpg",
+      "./skills/preview/lime-xhs-cards-05.jpg",
+      "./skills/preview/lime-xhs-cards-06.jpg",
+      "./skills/preview/lime-xhs-cards-07.jpg"
+    ],
+    "zip": "./skills/lime-xhs-cards.zip",
+    "example": "lime-xhs-cards/examples/sample-deck.html"
   },
   {
-    "id": "list",
-    "title": "知识清单风",
-    "category": "清单",
-    "color": "#253723",
-    "paper": "#e3efbd",
-    "accent": "#527628",
-    "heading": "发布前的\n检查清单",
-    "sub": "重新核对标题、证据和图片来源。",
-    "label": "CHECK LIST",
-    "design": "嫩绿色底色配黑绿色文字，内容页使用编号清单与细分隔线。"
+    "id": "vermilion-xhs-cards",
+    "title": "暖奶油朱红案例风",
+    "category": "案例拆解",
+    "design": "暖奶油纸底配国际朱红橙与极黑架构块，0px 锐利线框，适合投放复盘案例、根因剖析、验证放量时间轴与实验拆解。",
+    "slides": [
+      "./skills/preview/vermilion-xhs-cards-01.jpg",
+      "./skills/preview/vermilion-xhs-cards-02.jpg",
+      "./skills/preview/vermilion-xhs-cards-03.jpg",
+      "./skills/preview/vermilion-xhs-cards-04.jpg",
+      "./skills/preview/vermilion-xhs-cards-05.jpg"
+    ],
+    "zip": "./skills/vermilion-xhs-cards.zip",
+    "example": "vermilion-xhs-cards/examples/sample-deck.html"
   },
   {
-    "id": "case",
-    "title": "深色案例集",
-    "category": "案例",
-    "color": "#fff6eb",
-    "paper": "#1c353c",
-    "accent": "#eebb77",
-    "heading": "一篇笔记的\n七天复盘",
-    "sub": "从读者反馈中，找到下一次的改进方向。",
-    "label": "CASE STUDY",
-    "design": "深青底色、金色序号，案例按背景、行动和结果展开。"
+    "id": "cw-xhs-cards",
+    "title": "CW 商业咨询风",
+    "category": "品牌观点",
+    "design": "暖米白纸感底色、左侧标志性灼橙竖条、炭黑与灼橙双色排版及三段式页脚，适合商业洞察、老板 IP 观点、成本算账与三步法框架。",
+    "slides": [
+      "./skills/preview/cw-xhs-cards-01.jpg",
+      "./skills/preview/cw-xhs-cards-02.jpg",
+      "./skills/preview/cw-xhs-cards-03.jpg",
+      "./skills/preview/cw-xhs-cards-04.jpg",
+      "./skills/preview/cw-xhs-cards-05.jpg"
+    ],
+    "zip": "./skills/cw-xhs-cards.zip",
+    "example": "cw-xhs-cards/examples/sample-deck.html"
+  },
+  {
+    "id": "crimson-gold-xhs-cards",
+    "title": "复古红金海报风",
+    "category": "品牌观点",
+    "design": "复古米黄底色配朱砂红与琥珀金交替色块条，海报冲击力强，适合品牌增长、独立站出海、漏斗诊断与方法论组图。",
+    "slides": [
+      "./skills/preview/crimson-gold-xhs-cards-01.jpg",
+      "./skills/preview/crimson-gold-xhs-cards-02.jpg",
+      "./skills/preview/crimson-gold-xhs-cards-03.jpg",
+      "./skills/preview/crimson-gold-xhs-cards-04.jpg",
+      "./skills/preview/crimson-gold-xhs-cards-05.jpg",
+      "./skills/preview/crimson-gold-xhs-cards-06.jpg",
+      "./skills/preview/crimson-gold-xhs-cards-07.jpg"
+    ],
+    "zip": "./skills/crimson-gold-xhs-cards.zip",
+    "example": "crimson-gold-xhs-cards/examples/sample-deck.html"
+  },
+  {
+    "id": "signal-yellow-xhs-cards",
+    "title": "工业明黄研报风",
+    "category": "复盘研报",
+    "design": "全幅工业明黄封面配极黑粗体排版，内页画廊纸白高对比卡片，适合广告投放对比、工具选型、架构拆解与上线自查清单。",
+    "slides": [
+      "./skills/preview/signal-yellow-xhs-cards-01.jpg",
+      "./skills/preview/signal-yellow-xhs-cards-02.jpg",
+      "./skills/preview/signal-yellow-xhs-cards-03.jpg",
+      "./skills/preview/signal-yellow-xhs-cards-04.jpg",
+      "./skills/preview/signal-yellow-xhs-cards-05.jpg",
+      "./skills/preview/signal-yellow-xhs-cards-06.jpg"
+    ],
+    "zip": "./skills/signal-yellow-xhs-cards.zip",
+    "example": "signal-yellow-xhs-cards/examples/sample-deck.html"
+  },
+  {
+    "id": "miko-xhs-xinsanyang-cards",
+    "title": "新三样极简蓝灰风",
+    "category": "方法论",
+    "design": "极简蓝灰编辑风，清晰比例网格与 5 大正文小布局，适合文章提炼、行业洞察、教程笔记与日常干货知识卡片。",
+    "slides": [
+      "./skills/preview/miko-xhs-xinsanyang-cards-01.jpg",
+      "./skills/preview/miko-xhs-xinsanyang-cards-02.jpg",
+      "./skills/preview/miko-xhs-xinsanyang-cards-03.jpg",
+      "./skills/preview/miko-xhs-xinsanyang-cards-04.jpg",
+      "./skills/preview/miko-xhs-xinsanyang-cards-05.jpg",
+      "./skills/preview/miko-xhs-xinsanyang-cards-06.jpg",
+      "./skills/preview/miko-xhs-xinsanyang-cards-07.jpg"
+    ],
+    "zip": "./skills/miko-xhs-xinsanyang-cards.zip",
+    "example": "miko-xhs-xinsanyang-cards/examples/sample-deck.html"
   }
 ]

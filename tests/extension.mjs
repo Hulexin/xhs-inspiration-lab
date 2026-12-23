@@ -195,8 +195,10 @@ try {
     popup = await waiting;
     await popup.locator("#review").waitFor();
   }
-  const card = (title, time, nums) =>
-    '<div class="note-card"><div class="note-card__body"><div class="note-card__title">' +
+  const card = (title, time, nums, thumb = "") =>
+    '<div class="note-card">' +
+    thumb +
+    '<div class="note-card__body"><div class="note-card__title">' +
     title +
     '</div><div class="note-card__row--time">' +
     time +
@@ -210,8 +212,18 @@ try {
       )
       .join("") +
     "</div></div></div>";
-  const first = card("测试卡片一", "2023-04-04 23:25", [840, 10, 8, 9, 0]);
-  const next = card("测试卡片二", "2022-07-21 13:13", [2713, 9, 46, 19, 3]);
+  const first = card(
+    "测试卡片一",
+    "2023-04-04 23:25",
+    [840, 10, 8, 9, 0],
+    '<div class="note-card__cover" style="background-image:url(\'http://sns-webpic-qc.xhscdn.com/cover-1\')"></div>',
+  );
+  const next = card(
+    "测试卡片二",
+    "2022-07-21 13:13",
+    [2713, 9, 46, 19, 3],
+    '<div class="thumbnail"><img data-lazy-src="http://ci.xiaohongshu.com/cover-2"></div>',
+  );
   await showCreator(
     "new/note-manager",
     first + next + "<div hidden>" + first + "</div>",
@@ -239,6 +251,7 @@ try {
   await previewCards.getByText("确认导入", { exact: true }).click();
   await previewCards.locator("dialog").waitFor({ state: "hidden" });
   await previewCards.getByText("阅读量 2713", { exact: true }).waitFor();
+  assert.equal(await previewCards.locator(".review-cover img").count(), 2);
   const block = (label, v) =>
     '<div class="block-container"><span class="des">' +
     label +
