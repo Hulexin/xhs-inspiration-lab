@@ -65,71 +65,120 @@ export function creatorRows() {
     return idOf(row.dataset.noteId);
   }
   function normalizeCoverUrl(raw) {
-    if (!raw || raw === "none" || raw.startsWith("data:")) return "";
+    if (!raw || raw === "none") return "";
+    const trimmed = raw.trim();
+    if (/^data:image\/(jpeg|png|gif|webp|avif);base64,/i.test(trimmed)) {
+      return trimmed.length < 3000000 ? trimmed : "";
+    }
+    if (trimmed.startsWith("blob:")) return trimmed;
+    if (trimmed.startsWith("data:")) return "";
     try {
-      const u = new URL(raw, location.href);
+      const u = new URL(trimmed, location.href);
       if (
         !/^https?:$/.test(u.protocol) ||
         u.port ||
         u.username ||
         u.password ||
-        !/(?:^|\.)(?:xhscdn\.com|xiaohongshu\.com)$/i.test(u.hostname) ||
         /avatar|fe-platform/i.test(u.hostname) ||
-        /avatar/i.test(u.pathname)
+        /(?:^|\/)(?:avatar|favicon|logo|sprite)\b/i.test(u.pathname) ||
+        /\.svg(?:$|\?)/i.test(u.pathname)
       )
         return "";
-      u.protocol = "https:";
+      if (/(?:^|\.)(?:xhscdn\.com|xiaohongshu\.com)$/i.test(u.hostname))
+        u.protocol = "https:";
       return u.href;
     } catch {
       return "";
     }
   }
+  function isTinyOrAvatar(node) {
+    if (!node || node.nodeType !== 1) return false;
+    if (node.closest?.('header,nav,[class*="avatar"],[class*="user-info"]'))
+      return true;
+    if (node.tagName === "IMG") {
+      if (
+        node.naturalWidth > 0 &&
+        node.naturalHeight > 0 &&
+        node.naturalWidth < 40 &&
+        node.naturalHeight < 40
+      )
+        return true;
+    }
+    const rect = node.getBoundingClientRect?.();
+    if (rect && rect.width > 0 && rect.height > 0 && rect.width < 32 && rect.height < 32)
+      return true;
+    return false;
+  }
   function extractUrls(node) {
     const out = [];
-    if (!node || node.nodeType !== 1) return out;
+    if (!node || node.nodeType !== 1 || isTinyOrAvatar(node)) return out;
     if (node.tagName === "IMG") {
-      if (node.naturalWidth > 0 && node.naturalWidth < 40) return out;
       if (node.currentSrc) out.push(node.currentSrc);
       const srcset = node.getAttribute("srcset");
       if (srcset) {
         const first = srcset.split(",")[0]?.trim().split(/\s+/)[0];
         if (first) out.push(first);
       }
-      for (const attr of ["data-src", "data-original", "data-lazy-src", "src"]) {
+      for (const attr of [
+        "data-src",
+        "data-original",
+        "data-lazy-src",
+        "data-url",
+        "src",
+      ]) {
         const v = node.getAttribute(attr);
         if (v) out.push(v);
       }
+    } else if (node.tagName === "SOURCE") {
+      const srcset = node.getAttribute("srcset");
+      if (srcset) {
+        const first = srcset.split(",")[0]?.trim().split(/\s+/)[0];
+        if (first) out.push(first);
+      }
+      const src = node.getAttribute("src");
+      if (src) out.push(src);
+    } else if (node.tagName === "VIDEO") {
+      const poster = node.getAttribute("poster");
+      if (poster) out.push(poster);
     }
-    const bg = getComputedStyle(node).backgroundImage || "";
-    for (const m of bg.matchAll(/url\(["']?([^"')]+)["']?\)/g)) {
-      if (m[1]) out.push(m[1]);
+    for (const pseudo of [null, "::before", "::after"]) {
+      const bg = getComputedStyle(node, pseudo).backgroundImage || "";
+      if (bg && bg !== "none") {
+        for (const m of bg.matchAll(/url\(["']?([^"')]+)["']?\)/g)) {
+          if (m[1]) out.push(m[1]);
+        }
+      }
     }
     const style = node.getAttribute("style") || "";
-    for (const m of style.matchAll(/url\(["']?([^"')]+)["']?\)/g)) {
-      if (m[1]) out.push(m[1]);
+    if (style.includes("url(")) {
+      for (const m of style.matchAll(/url\(["']?([^"')]+)["']?\)/g)) {
+        if (m[1]) out.push(m[1]);
+      }
     }
+    return out;
+  }
+  function collectElements(root, out = []) {
+    if (!root) return out;
+    if (root.nodeType === 1) out.push(root);
+    const children = root.children || [];
+    for (const child of children) {
+      collectElements(child, out);
+      if (child.shadowRoot) collectElements(child.shadowRoot, out);
+    }
+    if (root.shadowRoot) collectElements(root.shadowRoot, out);
     return out;
   }
   function cover(el) {
     if (!el) return "";
-    const preferred = el.matches(
-      '.thumbnail,.note-card__cover,.note-cover,.cover,[class*="thumb"],[class*="cover"]',
-    )
+    const preferredSel =
+      '.thumbnail,.note-card__cover,.note-cover,.cover,[class*="thumb"],[class*="cover"],[class*="media"],[class*="poster"],[class*="image"],[class*="img"]';
+    const preferred = el.matches?.(preferredSel)
       ? [el]
-      : [
-          ...el.querySelectorAll(
-            '.thumbnail,.note-card__cover,.note-cover,.cover,[class*="thumb"],[class*="cover"]',
-          ),
-        ];
+      : [...(el.querySelectorAll?.(preferredSel) || [])];
     const scopes = preferred.length ? [...preferred, el] : [el];
     const seen = new Set();
     for (const scope of scopes) {
-      const nodes = [
-        scope,
-        ...scope.querySelectorAll('img,[style*="background"],[class*="img"],[class*="pic"],[class*="cover"],[class*="thumb"]'),
-        ...(scope === el ? [] : [...scope.querySelectorAll("*")]),
-      ];
-      for (const node of nodes) {
+      for (const node of collectElements(scope)) {
         if (!node || seen.has(node)) continue;
         seen.add(node);
         for (const raw of extractUrls(node)) {
@@ -137,6 +186,15 @@ export function creatorRows() {
           if (href) return href;
         }
       }
+    }
+    return "";
+  }
+  function coverNear(el) {
+    let cur = el;
+    for (let depth = 0; depth < 4 && cur && cur !== document.body && cur !== document.documentElement; depth++) {
+      const found = cover(cur);
+      if (found) return found;
+      cur = cur.parentElement;
     }
     return "";
   }
@@ -186,7 +244,7 @@ export function creatorRows() {
         发布时间: timestamp(info.querySelector(".publish-time")),
         笔记ID: idOf(new URL(location.href).searchParams.get("noteId")),
         来源: "笔记数据详情",
-        封面地址: cover(info) || cover(info.parentElement),
+        封面地址: coverNear(info),
       };
       for (const block of blocks) {
         const k = key(text(block.querySelector(".des")));
@@ -269,10 +327,14 @@ export function creatorRows() {
       ),
     );
     if (id || title) {
-      const noteRoot =
-        document.querySelector(".note-info,.note-detail,.note-header,.note-copy")
-          ?.parentElement || document.body;
-      const r = { 标题: title, 笔记ID: id, 封面地址: cover(noteRoot) };
+      const noteRoot = document.querySelector(
+        ".note-copy,.note-title,.note-info,.note-detail,.note-header",
+      );
+      const r = {
+        标题: title,
+        笔记ID: id,
+        封面地址: coverNear(noteRoot) || cover(document.body),
+      };
       for (const el of document.querySelectorAll("div,span,p,dt,label")) {
         if (!visible(el) || el.children.length) continue;
         const k = key(text(el));

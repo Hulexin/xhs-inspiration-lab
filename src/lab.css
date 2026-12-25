@@ -859,6 +859,9 @@ dialog::backdrop {
   color: var(--muted);
   font-size: 11px;
 }
+.review-cover--sm {
+  width: 52px;
+}
 .review-cover button,
 .review-cover img {
   width: 100%;

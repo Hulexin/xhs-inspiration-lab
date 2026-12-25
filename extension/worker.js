@@ -86,45 +86,241 @@ async function current(tabId) {
 function allowedImageHost(hostname) {
   return /(?:^|\.)(?:xhscdn\.com|xiaohongshu\.com)$/i.test(hostname);
 }
-async function image(raw) {
-  const u = new URL(raw);
+function detectImageMime(bytes) {
+  if (bytes.length >= 3 && bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff)
+    return "image/jpeg";
   if (
-    !allowedImageHost(u.hostname) ||
+    bytes.length >= 8 &&
+    bytes[0] === 0x89 &&
+    bytes[1] === 0x50 &&
+    bytes[2] === 0x4e &&
+    bytes[3] === 0x47
+  )
+    return "image/png";
+  if (
+    bytes.length >= 12 &&
+    bytes[0] === 0x52 &&
+    bytes[1] === 0x49 &&
+    bytes[2] === 0x46 &&
+    bytes[3] === 0x46 &&
+    bytes[8] === 0x57 &&
+    bytes[9] === 0x45 &&
+    bytes[10] === 0x42 &&
+    bytes[11] === 0x50
+  )
+    return "image/webp";
+  if (
+    bytes.length >= 6 &&
+    bytes[0] === 0x47 &&
+    bytes[1] === 0x49 &&
+    bytes[2] === 0x46 &&
+    bytes[3] === 0x38
+  )
+    return "image/gif";
+  if (
+    bytes.length >= 12 &&
+    bytes[4] === 0x66 &&
+    bytes[5] === 0x74 &&
+    bytes[6] === 0x79 &&
+    bytes[7] === 0x70
+  ) {
+    const brand = String.fromCharCode(bytes[8], bytes[9], bytes[10], bytes[11]);
+    if (brand === "avif" || brand === "avis") return "image/avif";
+  }
+  return "";
+}
+function bytesToBase64(bytes) {
+  let str = "";
+  for (let i = 0; i < bytes.length; i += 32768)
+    str += String.fromCharCode(...bytes.subarray(i, i + 32768));
+  return btoa(str);
+}
+let refererReady;
+function ensureRefererRule() {
+  if (refererReady) return refererReady;
+  refererReady = (async () => {
+    if (!chrome.declarativeNetRequest?.updateSessionRules) return;
+    await chrome.declarativeNetRequest.updateSessionRules({
+      removeRuleIds: [1],
+      addRules: [
+        {
+          id: 1,
+          priority: 1,
+          action: {
+            type: "modifyHeaders",
+            requestHeaders: [
+              {
+                header: "Referer",
+                operation: "set",
+                value: "https://www.xiaohongshu.com/",
+              },
+            ],
+          },
+          condition: {
+            initiatorDomains: [chrome.runtime.id],
+            requestDomains: ["xhscdn.com", "xiaohongshu.com"],
+            resourceTypes: ["xmlhttprequest", "other", "image"],
+          },
+        },
+      ],
+    });
+  })().catch(() => {});
+  return refererReady;
+}
+async function imageDetail(raw, allowAnyHost = false) {
+  if (/^data:image\/(jpeg|png|gif|webp|avif);base64,/i.test(raw)) {
+    const [header, data] = raw.split(",");
+    return {
+      ok: true,
+      data,
+      type: header.slice(5, -7).toLowerCase(),
+    };
+  }
+  let u;
+  try {
+    u = new URL(raw);
+  } catch {
+    return { ok: false, reason: "封面地址无效" };
+  }
+  if (
+    (!allowAnyHost && !allowedImageHost(u.hostname)) ||
     !/^https?:$/.test(u.protocol) ||
     u.port ||
     u.username ||
     u.password
   )
-    return;
-  u.protocol = "https:";
-  const res = await fetch(u, {
-    credentials: "omit",
-    redirect: "follow",
-    referrerPolicy: "no-referrer",
-    signal: AbortSignal.timeout(9000),
-  });
-  if (res.url) {
-    const finalUrl = new URL(res.url);
-    if (finalUrl.protocol !== "https:" || !allowedImageHost(finalUrl.hostname))
-      return;
+    return { ok: false, reason: "域名不支持(" + u.hostname + ")" };
+  await ensureRefererRule();
+  const candidates = [];
+  if (u.protocol === "http:") {
+    const httpsU = new URL(u.href);
+    httpsU.protocol = "https:";
+    candidates.push(httpsU.href, u.href);
+  } else {
+    candidates.push(u.href);
   }
-  const type = res.headers
-    .get("content-type")
-    ?.split(";")[0]
-    .toLowerCase()
-    .replace("image/jpg", "image/jpeg");
-  if (
-    !res.ok ||
-    !/^image\/(jpeg|png|gif|webp|avif)$/.test(type) ||
-    Number(res.headers.get("content-length")) > 16 * 1024 ** 2
-  )
-    return;
-  const bytes = new Uint8Array(await res.arrayBuffer());
-  if (bytes.length > 16 * 1024 ** 2) return;
-  let str = "";
-  for (let i = 0; i < bytes.length; i += 32768)
-    str += String.fromCharCode(...bytes.subarray(i, i + 32768));
-  return { data: btoa(str), type };
+  let lastReason = "下载失败";
+  for (const href of candidates) {
+    try {
+      const res = await fetch(href, {
+        credentials: "omit",
+        redirect: "follow",
+        headers: { Accept: "image/avif,image/webp,image/apng,image/*,*/*;q=0.8" },
+        signal: AbortSignal.timeout(7000),
+      });
+      if (!res.ok) {
+        lastReason = "HTTP " + res.status;
+        continue;
+      }
+      if (Number(res.headers.get("content-length")) > 16 * 1024 ** 2) {
+        lastReason = "图片过大";
+        continue;
+      }
+      const bytes = new Uint8Array(await res.arrayBuffer());
+      if (!bytes.length || bytes.length > 16 * 1024 ** 2) {
+        lastReason = "图片为空或过大";
+        continue;
+      }
+      const headerType = res.headers
+        .get("content-type")
+        ?.split(";")[0]
+        .trim()
+        .toLowerCase()
+        .replace("image/jpg", "image/jpeg");
+      const type = /^image\/(jpeg|png|gif|webp|avif)$/.test(headerType || "")
+        ? headerType
+        : detectImageMime(bytes);
+      if (!type) {
+        lastReason = "格式不支持(" + (headerType || "unknown") + ")";
+        continue;
+      }
+      return { ok: true, data: bytesToBase64(bytes), type };
+    } catch (e) {
+      lastReason = e?.name === "TimeoutError" ? "请求超时" : "网络失败";
+    }
+  }
+  return { ok: false, reason: lastReason };
+}
+async function image(raw) {
+  const res = await imageDetail(raw, false);
+  return res.ok ? { data: res.data, type: res.type } : undefined;
+}
+async function imageInTab(tabId, raw) {
+  try {
+    const [res] = await chrome.scripting.executeScript({
+      target: { tabId },
+      args: [raw],
+      func: async (url) => {
+        function sniff(bytes) {
+          if (bytes.length >= 3 && bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff)
+            return "image/jpeg";
+          if (bytes.length >= 8 && bytes[0] === 0x89 && bytes[1] === 0x50 && bytes[2] === 0x4e && bytes[3] === 0x47)
+            return "image/png";
+          if (bytes.length >= 12 && bytes[0] === 0x52 && bytes[1] === 0x49 && bytes[2] === 0x46 && bytes[3] === 0x46 && bytes[8] === 0x57 && bytes[9] === 0x45 && bytes[10] === 0x42 && bytes[11] === 0x50)
+            return "image/webp";
+          if (bytes.length >= 6 && bytes[0] === 0x47 && bytes[1] === 0x49 && bytes[2] === 0x46 && bytes[3] === 0x38)
+            return "image/gif";
+          if (bytes.length >= 12 && bytes[4] === 0x66 && bytes[5] === 0x74 && bytes[6] === 0x79 && bytes[7] === 0x70) {
+            const b = String.fromCharCode(bytes[8], bytes[9], bytes[10], bytes[11]);
+            if (b === "avif" || b === "avis") return "image/avif";
+          }
+          return "";
+        }
+        function toB64(bytes) {
+          let str = "";
+          for (let i = 0; i < bytes.length; i += 32768)
+            str += String.fromCharCode(...bytes.subarray(i, i + 32768));
+          return btoa(str);
+        }
+        for (const cred of ["omit", "include"]) {
+          try {
+            const r = await fetch(url, {
+              credentials: cred,
+              signal: AbortSignal.timeout(6000),
+            });
+            if (!r.ok) continue;
+            const bytes = new Uint8Array(await r.arrayBuffer());
+            if (!bytes.length || bytes.length > 16 * 1024 ** 2) continue;
+            const ct = r.headers.get("content-type")?.split(";")[0].trim().toLowerCase().replace("image/jpg", "image/jpeg");
+            const type = /^image\/(jpeg|png|gif|webp|avif)$/.test(ct || "") ? ct : sniff(bytes);
+            if (type) return { ok: true, data: toB64(bytes), type };
+          } catch {}
+        }
+        try {
+          const imgs = [...document.querySelectorAll("img")];
+          const hit = imgs.find(
+            (im) =>
+              im.complete &&
+              im.naturalWidth > 0 &&
+              (im.currentSrc === url || im.src === url || im.currentSrc?.replace(/^http:/, "https:") === url),
+          );
+          if (hit) {
+            const c = document.createElement("canvas");
+            c.width = hit.naturalWidth;
+            c.height = hit.naturalHeight;
+            c.getContext("2d").drawImage(hit, 0, 0);
+            const dataUrl = c.toDataURL("image/jpeg", 0.9);
+            const [header, data] = dataUrl.split(",");
+            if (data) return { ok: true, data, type: header.slice(5, -7) };
+          }
+        } catch {}
+        return { ok: false, reason: "页面内读取受限" };
+      },
+    });
+    return res?.result || { ok: false, reason: "页面内脚本无返回" };
+  } catch {
+    return { ok: false, reason: "页面内读取失败" };
+  }
+}
+async function fetchCover(tabId, raw) {
+  if (!raw) return { cover: "", status: "页面未找到封面节点" };
+  const direct = await imageDetail(raw, true);
+  if (direct.ok)
+    return { cover: "data:" + direct.type + ";base64," + direct.data, status: "" };
+  const inTab = await imageInTab(tabId, raw);
+  if (inTab.ok)
+    return { cover: "data:" + inTab.type + ";base64," + inTab.data, status: "" };
+  return { cover: "", status: direct.reason || inTab.reason || "封面下载失败" };
 }
 async function run(msg) {
   if (msg.op === "open") {
@@ -145,23 +341,26 @@ async function run(msg) {
         },
       ];
   if (msg.op === "review") {
+    const stripCover = (list) =>
+      list.map(({ 封面地址: _ignore, ...rest }) => rest);
     if (
       note.url !== msg.url ||
-      JSON.stringify(rows) !== JSON.stringify(msg.rows)
+      JSON.stringify(stripCover(rows)) !== JSON.stringify(stripCover(msg.rows))
     )
       throw Error("页面或数据已变化，请重新打开插件核对");
-    const enriched = [];
-    for (const row of rows) {
-      const { 封面地址, ...fields } = row;
-      let cover = "";
-      if (封面地址) {
-        try {
-          const file = await image(封面地址);
-          if (file) cover = "data:" + file.type + ";base64," + file.data;
-        } catch {}
+    const enriched = new Array(rows.length);
+    let cursor = 0;
+    async function workerLoop() {
+      while (cursor < rows.length) {
+        const i = cursor++;
+        const { 封面地址, ...fields } = rows[i];
+        const { cover, status } = await fetchCover(msg.tab, 封面地址);
+        enriched[i] = { ...fields, 封面数据: cover, 封面状态: status };
       }
-      enriched.push({ ...fields, 封面数据: cover });
     }
+    await Promise.all(
+      Array.from({ length: Math.min(4, rows.length) }, workerLoop),
+    );
     return preview(msg, enriched);
   }
   if (msg.op === "init" && note.creator)

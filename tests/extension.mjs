@@ -60,11 +60,19 @@ try {
     "https://www.xiaohongshu.com/explore/abcdef123456789012345678",
   );
   await worker.evaluate((jpg) => {
-    self.fetch = async () =>
-      new Response(
+    self.fetch = async (input) => {
+      const url = typeof input === "string" ? input : input?.url || "";
+      return new Response(
         Uint8Array.from(atob(jpg), (c) => c.charCodeAt(0)),
-        { headers: { "Content-Type": "image/jpeg" } },
+        {
+          headers: {
+            "Content-Type": url.includes("cover-2")
+              ? "application/octet-stream"
+              : "image/jpeg",
+          },
+        },
       );
+    };
   }, readFileSync("public/sample/1495474472287-4d71bcdd2085.jpg").toString("base64"));
   const waiting = ctx.waitForEvent("page");
   await worker.evaluate(() =>
@@ -260,7 +268,7 @@ try {
     '</div><span class="text-with-fans">999</span></div>';
   await showCreator(
     "statistics/note-detail?noteId=abcdef123456789012345678",
-    '<div class="note-copy"><div class="note-title">测试详情</div><div class="publish-time">2025-11-10 12:31</div></div><div class="data-row">' +
+    '<div class="detail-top"><div class="detail-left"><div class="note-media" style="background-image:url(\'http://sns-img-al.xhscdn.com/detail-cover\')"></div></div><div class="detail-right"><div class="note-copy"><div class="note-title">测试详情</div><div class="publish-time">2025-11-10 12:31</div></div></div></div><div class="data-row">' +
       block("观看数", "3026") +
       block("曝光数", "-") +
       block("点赞数", "46") +
@@ -271,6 +279,11 @@ try {
     await popup.locator("#stats small").innerText(),
     "阅读量 3026 · 点赞 46",
   );
+  const detailPreview = ctx.waitForEvent("page");
+  await popup.locator("#review").click();
+  const detailPage = await detailPreview;
+  await detailPage.locator("dialog .review-cover--sm img").waitFor();
+  await detailPage.close();
   console.log(
     "Note manager cards, zero shares, no-link review import, detail metrics passed",
   );

@@ -1,16 +1,19 @@
 {
   "manifest_version": 3,
-  "version": "1.3.5",
+  "version": "1.3.6",
   "name": "小红书灵感实验室 · 一键收藏",
   "description": "在打开的小红书笔记页选择品牌，收藏图文与互动数，预览导入笔记和创作后台的复盘数据。",
   "permissions": [
     "activeTab",
-    "scripting"
+    "scripting",
+    "declarativeNetRequestWithHostAccess"
   ],
   "host_permissions": [
     "http://127.0.0.1/*",
     "https://*.xhscdn.com/*",
-    "https://*.xiaohongshu.com/*"
+    "http://*.xhscdn.com/*",
+    "https://*.xiaohongshu.com/*",
+    "http://*.xiaohongshu.com/*"
   ],
   "action": {
     "default_title": "收藏到小红书灵感实验室",

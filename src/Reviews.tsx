@@ -83,6 +83,7 @@ type Item = {
   approx?: string[];
   at: string;
   stats: Row["stats"];
+  coverNote?: string;
 };
 function analyze(d: Desk, table: string[][]): Item[] {
   if (table.length < 2) throw Error("请包含表头和数据");
@@ -160,6 +161,7 @@ function analyze(d: Desk, table: string[][]): Item[] {
             : "未匹配",
         at,
         stats,
+        coverNote: f.封面状态 || "",
       };
     });
 }
@@ -337,19 +339,39 @@ function Import({
         )}
         {items.map((x, i) => (
           <section key={i} className="panel">
-            <b>
-              {x.row.title || x.row.url} · {x.info}
-            </b>
-            <p>
-              {x.manager && (
-                <>
-                  发布于 {x.row.published.replace("T", " ")} ·
-                  无作品链接，请核对稿件或新建历史作品
-                  <br />
-                </>
+            <div className="review-article">
+              {incoming && (
+                <div className="review-cover review-cover--sm">
+                  {x.row.images[0] ? (
+                    <Pic id={x.row.images[0]} alt="封面预览" thumb />
+                  ) : (
+                    <span>无封面</span>
+                  )}
+                </div>
               )}
-              采集于 {x.at.replace("T", " ")} · {statText(x.stats, x.approx)}
-            </p>
+              <div className="review-details">
+                <b>
+                  {x.row.title || x.row.url} · {x.info}
+                </b>
+                <p>
+                  {x.manager && (
+                    <>
+                      发布于 {x.row.published.replace("T", " ")} ·
+                      无作品链接，请核对稿件或新建历史作品
+                      <br />
+                    </>
+                  )}
+                  采集于 {x.at.replace("T", " ")} ·{" "}
+                  {statText(x.stats, x.approx)}
+                  {incoming && !x.row.images[0] && x.coverNote && (
+                    <>
+                      <br />
+                      <small>未抓到封面：{x.coverNote}</small>
+                    </>
+                  )}
+                </p>
+              </div>
+            </div>
             {incoming && (
               <details>
                 <summary>核对或补充指标</summary>
